@@ -1,2 +1,3 @@
 - [Orval date query params](orval-date-query-params.md) — generated `zod.date()` rejects string query params; validate dates manually in routes, and DB `date` cols are strings.
 - [Testing authenticated endpoints](testing-authenticated-endpoints.md) — verify auth-gated routes via curl by inserting a temporary sessions row + Bearer sid; delete it after.
+- [API response shape changes](api-response-shape-changes.md) — adding required fields to a cached endpoint can crash consumers on stale cache; guard against undefined, don't trust the TS type at runtime.

@@ -1,0 +1,30 @@
+Polish the app and apply Bain Core branding throughout. Use Arial everywhere (Helvetica/sans-serif fallback), a white background, and this exact colour palette — do not introduce any colours outside this list:
+
+BRAND / CHROME
+- Accent (primary buttons, links, active states, highlights): Bain red #CC0000
+- Accent pressed/negative emphasis: Ruby #990000
+- Headings / strong text: Black #000000
+- Body text: Graphite A1 #333333
+- Secondary text / captions: Graphite A2 #5C5C5C
+- Mid grey (muted labels): Graphite A3 #858585
+- Borders, dividers, table row lines: Graphite A4 #B4B4B4
+- Light fills, zebra shading, hover backgrounds: Graphite A5 #D6D6D6
+- Background / cards: White #FFFFFF
+
+RAG STATUS COLOURS (the core data signal — always pair the colour with a text label AND an icon/letter, never colour alone)
+- GREEN / sustainable: Forest #104C3E (use lighter Forest #507867 for fills/backgrounds)
+- GREY / strained: Graphite A2 #5C5C5C (use A5 #D6D6D6 for fills/backgrounds)
+- RED / unsustainable: Bain red #CC0000 (use a pale red tint for fills)
+
+CHART RULES
+- Distribution bar and weekly trend: use the RAG status colours above (green / grey / red), with a labelled legend.
+- "Top limitations" ranked bar and any single-highlight chart: highlight the top/most-important bar in Bain red #CC0000 and render all other bars in Graphite (A2 #5C5C5C or A4 #B4B4B4). One red highlight only — everything else stays grey.
+- Never use red for a non-highlighted series.
+
+Then make these functional improvements:
+- Clear empty states everywhere (e.g. "No entries yet — log your first day") so there are no blank screens.
+- A "Log demo data" button (admin only) that creates a few weeks of sample entries across a couple of fake users, plus a "Reset demo data" button.
+- CSV export of entries for the current scope + period (leads/admins only).
+- A settings area where an admin can rename teams/clusters. Keep Bain red as the fixed accent (do not expose a colour picker).
+- Let users edit or delete their own past entries.
+- Confirm the whole app works on mobile, with min 44px tap targets and visible focus states on every interactive element.

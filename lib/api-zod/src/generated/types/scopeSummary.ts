@@ -5,9 +5,11 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { LimitationCount } from './limitationCount';
 import type { ScopeType } from './scopeType';
 import type { WatchListItem } from './watchListItem';
 import type { WatchListKind } from './watchListKind';
+import type { WeekBucket } from './weekBucket';
 
 export interface ScopeSummary {
   scopeType: ScopeType;
@@ -21,4 +23,6 @@ export interface ScopeSummary {
   daysLogged: number;
   watchListKind: WatchListKind;
   watchList: WatchListItem[];
+  weeklyTrend: WeekBucket[];
+  topLimitations: LimitationCount[];
 }

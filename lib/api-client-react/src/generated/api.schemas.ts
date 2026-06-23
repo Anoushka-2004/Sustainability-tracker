@@ -154,6 +154,19 @@ export interface EntryEnvelope {
   entry: Entry | null;
 }
 
+export interface WeekBucket {
+  /** Inclusive Monday (UTC) of the week, YYYY-MM-DD. */
+  weekStart: string;
+  green: number;
+  grey: number;
+  red: number;
+}
+
+export interface LimitationCount {
+  tag: string;
+  count: number;
+}
+
 export interface DashboardSummary {
   /** @nullable */
   percentSustainable: number | null;
@@ -161,6 +174,8 @@ export interface DashboardSummary {
   greyDays: number;
   redDays: number;
   daysLogged: number;
+  weeklyTrend: WeekBucket[];
+  topLimitations: LimitationCount[];
 }
 
 export type ScopeType = typeof ScopeType[keyof typeof ScopeType];
@@ -200,6 +215,8 @@ export interface ScopeSummary {
   daysLogged: number;
   watchListKind: WatchListKind;
   watchList: WatchListItem[];
+  weeklyTrend: WeekBucket[];
+  topLimitations: LimitationCount[];
 }
 
 /**

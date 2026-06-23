@@ -240,7 +240,17 @@ export const GetDashboardSummaryResponse = zod.object({
   "greenDays": zod.number(),
   "greyDays": zod.number(),
   "redDays": zod.number(),
-  "daysLogged": zod.number()
+  "daysLogged": zod.number(),
+  "weeklyTrend": zod.array(zod.object({
+  "weekStart": zod.string().describe('Inclusive Monday (UTC) of the week, YYYY-MM-DD.'),
+  "green": zod.number(),
+  "grey": zod.number(),
+  "red": zod.number()
+})),
+  "topLimitations": zod.array(zod.object({
+  "tag": zod.string(),
+  "count": zod.number()
+}))
 })
 
 
@@ -268,6 +278,16 @@ export const GetScopeSummaryResponse = zod.object({
   "id": zod.string(),
   "name": zod.string(),
   "redDays": zod.number()
+})),
+  "weeklyTrend": zod.array(zod.object({
+  "weekStart": zod.string().describe('Inclusive Monday (UTC) of the week, YYYY-MM-DD.'),
+  "green": zod.number(),
+  "grey": zod.number(),
+  "red": zod.number()
+})),
+  "topLimitations": zod.array(zod.object({
+  "tag": zod.string(),
+  "count": zod.number()
 }))
 })
 

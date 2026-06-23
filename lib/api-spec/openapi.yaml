@@ -606,9 +606,37 @@ components:
           oneOf:
             - $ref: '#/components/schemas/Entry'
             - type: 'null'
+    WeekBucket:
+      type: object
+      required: [weekStart, green, grey, red]
+      properties:
+        weekStart:
+          type: string
+          description: Inclusive Monday (UTC) of the week, YYYY-MM-DD.
+        green:
+          type: integer
+        grey:
+          type: integer
+        red:
+          type: integer
+    LimitationCount:
+      type: object
+      required: [tag, count]
+      properties:
+        tag:
+          type: string
+        count:
+          type: integer
     DashboardSummary:
       type: object
-      required: [percentSustainable, greenDays, greyDays, redDays, daysLogged]
+      required:
+        - percentSustainable
+        - greenDays
+        - greyDays
+        - redDays
+        - daysLogged
+        - weeklyTrend
+        - topLimitations
       properties:
         percentSustainable:
           type: [number, 'null']
@@ -620,6 +648,14 @@ components:
           type: integer
         daysLogged:
           type: integer
+        weeklyTrend:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeekBucket'
+        topLimitations:
+          type: array
+          items:
+            $ref: '#/components/schemas/LimitationCount'
     ScopeType:
       type: string
       enum: [me, team, cluster, all]
@@ -649,6 +685,8 @@ components:
         - daysLogged
         - watchListKind
         - watchList
+        - weeklyTrend
+        - topLimitations
       properties:
         scopeType:
           $ref: '#/components/schemas/ScopeType'
@@ -672,3 +710,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/WatchListItem'
+        weeklyTrend:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeekBucket'
+        topLimitations:
+          type: array
+          items:
+            $ref: '#/components/schemas/LimitationCount'

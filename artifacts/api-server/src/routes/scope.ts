@@ -9,6 +9,7 @@ import {
 import { and, eq, gte, type SQL } from "drizzle-orm";
 import { GetScopeSummaryQueryParams } from "@workspace/api-zod";
 import { periodStartDate, type Period } from "../lib/period";
+import { computeWeeklyTrend, computeTopLimitations } from "../lib/aggregate";
 
 const router: IRouter = Router();
 
@@ -141,6 +142,8 @@ router.get("/scope/summary", async (req, res) => {
   const rows = await db
     .select({
       status: entriesTable.status,
+      date: entriesTable.date,
+      limitationTags: entriesTable.limitationTags,
       userId: entriesTable.userId,
       userName: profilesTable.name,
       teamId: teamsTable.id,
@@ -208,6 +211,8 @@ router.get("/scope/summary", async (req, res) => {
     daysLogged,
     watchListKind,
     watchList,
+    weeklyTrend: computeWeeklyTrend(rows),
+    topLimitations: computeTopLimitations(rows),
   });
 });
 

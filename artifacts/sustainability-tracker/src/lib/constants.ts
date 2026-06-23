@@ -22,3 +22,17 @@ export const PERIOD_OPTIONS = [
   { value: "last_30_days" as Period, label: "Last 30 days" },
   { value: "all_time" as Period, label: "All time" },
 ];
+
+// Single source of truth for status colours used across all charts and legends.
+// green = sustainable, grey = strained, red = unsustainable.
+export const STATUS_CHART = {
+  green: { key: "green", label: "Sustainable", color: "#16a34a" },
+  grey: { key: "grey", label: "Strained", color: "#64748b" },
+  red: { key: "red", label: "Unsustainable", color: "#dc2626" },
+} as const;
+
+export const STATUS_CHART_ORDER = [
+  STATUS_CHART.green,
+  STATUS_CHART.grey,
+  STATUS_CHART.red,
+] as const;

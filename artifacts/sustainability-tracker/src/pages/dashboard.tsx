@@ -7,6 +7,7 @@ import { useGetDashboardSummary, useListMyEntries, getGetDashboardSummaryQueryKe
 import { Period, Status } from "@workspace/api-client-react";
 import { format, parseISO } from "date-fns";
 import { Loader2 } from "lucide-react";
+import { StatusSplitBar, SustainableDonut, WeeklyTrendChart, TopLimitationsChart } from "@/components/charts";
 
 export default function Dashboard() {
   const [period, setPeriod] = useState<Period>("this_month" as Period);
@@ -76,6 +77,54 @@ export default function Dashboard() {
               <div className="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-3 font-bold text-lg">✕</div>
               <p className="text-2xl font-bold text-slate-800">{loadingSummary ? "-" : summary?.redDays || 0}</p>
               <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mt-1">Unsustainable</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Visualisations */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Card className="bg-white border-slate-100 shadow-sm rounded-3xl">
+            <CardContent className="p-5">
+              <h3 className="text-sm font-semibold text-slate-800 mb-4">Day split</h3>
+              {loadingSummary || !summary ? (
+                <div className="py-8 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-slate-300" /></div>
+              ) : (
+                <StatusSplitBar green={summary.greenDays} grey={summary.greyDays} red={summary.redDays} />
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white border-slate-100 shadow-sm rounded-3xl">
+            <CardContent className="p-5">
+              <h3 className="text-sm font-semibold text-slate-800 mb-4">% Sustainable</h3>
+              {loadingSummary || !summary ? (
+                <div className="py-8 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-slate-300" /></div>
+              ) : (
+                <SustainableDonut green={summary.greenDays} grey={summary.greyDays} red={summary.redDays} percent={summary.percentSustainable} />
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white border-slate-100 shadow-sm rounded-3xl sm:col-span-2">
+            <CardContent className="p-5">
+              <h3 className="text-sm font-semibold text-slate-800 mb-4">Weekly trend</h3>
+              {loadingSummary || !summary ? (
+                <div className="py-8 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-slate-300" /></div>
+              ) : (
+                <WeeklyTrendChart data={summary.weeklyTrend} />
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white border-slate-100 shadow-sm rounded-3xl sm:col-span-2">
+            <CardContent className="p-5">
+              <h3 className="text-sm font-semibold text-slate-800 mb-1">Top limitations</h3>
+              <p className="text-xs text-slate-400 mb-4">How often each limitation was selected</p>
+              {loadingSummary || !summary ? (
+                <div className="py-8 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-slate-300" /></div>
+              ) : (
+                <TopLimitationsChart data={summary.topLimitations} />
+              )}
             </CardContent>
           </Card>
         </div>

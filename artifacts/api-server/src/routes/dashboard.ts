@@ -3,6 +3,7 @@ import { db, entriesTable } from "@workspace/db";
 import { and, eq, gte } from "drizzle-orm";
 import { GetDashboardSummaryQueryParams } from "@workspace/api-zod";
 import { periodStartDate, type Period } from "../lib/period";
+import { computeWeeklyTrend, computeTopLimitations } from "../lib/aggregate";
 
 const router: IRouter = Router();
 
@@ -23,7 +24,11 @@ router.get("/dashboard/summary", async (req, res) => {
     : eq(entriesTable.userId, req.user.id);
 
   const rows = await db
-    .select({ status: entriesTable.status })
+    .select({
+      status: entriesTable.status,
+      date: entriesTable.date,
+      limitationTags: entriesTable.limitationTags,
+    })
     .from(entriesTable)
     .where(condition);
 
@@ -45,6 +50,8 @@ router.get("/dashboard/summary", async (req, res) => {
     greyDays,
     redDays,
     daysLogged,
+    weeklyTrend: computeWeeklyTrend(rows),
+    topLimitations: computeTopLimitations(rows),
   });
 });
 

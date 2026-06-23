@@ -5,6 +5,8 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { LimitationCount } from './limitationCount';
+import type { WeekBucket } from './weekBucket';
 
 export interface DashboardSummary {
   /** @nullable */
@@ -13,4 +15,6 @@ export interface DashboardSummary {
   greyDays: number;
   redDays: number;
   daysLogged: number;
+  weeklyTrend: WeekBucket[];
+  topLimitations: LimitationCount[];
 }
