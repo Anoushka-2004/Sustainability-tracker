@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { format } from "date-fns";
+import { format, parse, isValid } from "date-fns";
+import { useSearch } from "wouter";
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,7 +14,15 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 
 export default function LogDay() {
-  const [date, setDate] = useState<Date>(new Date());
+  const search = useSearch();
+  const [date, setDate] = useState<Date>(() => {
+    const param = new URLSearchParams(search).get("date");
+    if (param) {
+      const parsed = parse(param, "yyyy-MM-dd", new Date());
+      if (isValid(parsed)) return parsed;
+    }
+    return new Date();
+  });
   const dateStr = format(date, "yyyy-MM-dd");
   
   const queryClient = useQueryClient();
@@ -94,15 +103,15 @@ export default function LogDay() {
         {/* Header / Date Picker */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">How was your day?</h1>
+            <h1 className="text-2xl font-semibold text-ink tracking-tight">How was your day?</h1>
             <div className="flex items-center gap-2 mt-1">
-              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={handlePrevDay}>
+              <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full" onClick={handlePrevDay} aria-label="Previous day">
                 <ChevronLeft className="h-4 w-4" />
               </Button>
               
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="ghost" className="h-8 px-2 font-medium text-slate-600 hover:text-primary">
+                  <Button variant="ghost" className="h-11 px-3 font-medium text-graphite-2 hover:text-bain-red">
                     {isToday ? "Today, " : ""}{format(date, "MMM d, yyyy")}
                     <CalendarIcon className="ml-2 h-4 w-4 opacity-50" />
                   </Button>
@@ -117,7 +126,7 @@ export default function LogDay() {
                 </PopoverContent>
               </Popover>
 
-              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={handleNextDay} disabled={isToday}>
+              <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full" onClick={handleNextDay} disabled={isToday} aria-label="Next day">
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
@@ -132,7 +141,7 @@ export default function LogDay() {
           <div className="space-y-10">
             {/* Status Selection */}
             <div className="space-y-3">
-              <label className="text-sm font-medium text-slate-500 uppercase tracking-wider">Overall Status</label>
+              <label className="text-sm font-medium text-graphite-2 uppercase tracking-wider">Overall Status</label>
               <div className="grid gap-3 sm:grid-cols-3">
                 {STATUS_OPTIONS.map((opt) => {
                   const isActive = status === opt.value;
@@ -140,7 +149,7 @@ export default function LogDay() {
                     <button
                       key={opt.value}
                       onClick={() => setStatus(opt.value)}
-                      className={`flex flex-col items-center justify-center p-5 rounded-2xl border-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${isActive ? opt.activeClass : opt.colorClass}`}
+                      className={`flex flex-col items-center justify-center p-5 min-h-[44px] rounded-2xl border-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-bain-red focus-visible:ring-offset-2 ${isActive ? opt.activeClass : opt.colorClass}`}
                       aria-pressed={isActive}
                       data-testid={`status-${opt.value}`}
                     >
@@ -158,19 +167,19 @@ export default function LogDay() {
               <div className="space-y-10 animate-in slide-in-from-top-4 fade-in duration-500">
                 {/* Feelings */}
                 <div className="space-y-3">
-                  <label className="text-sm font-medium text-slate-500 uppercase tracking-wider">Reflection</label>
+                  <label className="text-sm font-medium text-graphite-2 uppercase tracking-wider">Reflection</label>
                   <Textarea 
                     placeholder="How did you feel about your workload today?"
                     value={feeling}
                     onChange={(e) => setFeeling(e.target.value)}
-                    className="min-h-[100px] resize-y rounded-2xl p-4 bg-white border-slate-200 text-base shadow-sm focus-visible:ring-primary"
+                    className="min-h-[100px] resize-y rounded-2xl p-4 bg-white border-graphite-4 text-base shadow-sm focus-visible:ring-bain-red"
                   />
                 </div>
 
                 {/* Limitations */}
                 {(status === "red" || status === "grey") && (
                   <div className="space-y-3 animate-in fade-in duration-300">
-                    <label className="text-sm font-medium text-slate-500 uppercase tracking-wider">What limited you? <span className="lowercase text-slate-400 font-normal">(select all that apply)</span></label>
+                    <label className="text-sm font-medium text-graphite-2 uppercase tracking-wider">What limited you? <span className="lowercase text-graphite-3 font-normal">(select all that apply)</span></label>
                     <div className="flex flex-wrap gap-2">
                       {LIMITATION_TAGS.map((tag) => {
                         const isActive = tags.includes(tag);
@@ -178,7 +187,7 @@ export default function LogDay() {
                           <button
                             key={tag}
                             onClick={() => toggleTag(tag)}
-                            className={`px-4 py-2 rounded-full text-sm font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isActive ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50'}`}
+                            className={`px-4 min-h-[44px] rounded-full text-sm font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-bain-red ${isActive ? 'bg-bain-red text-white shadow-sm' : 'bg-white border border-graphite-4 text-graphite-1 hover:border-graphite-3 hover:bg-graphite-5'}`}
                             aria-pressed={isActive}
                           >
                             {tag}
@@ -191,12 +200,12 @@ export default function LogDay() {
 
                 {/* Optional Note */}
                 <div className="space-y-3">
-                  <label className="text-sm font-medium text-slate-500 uppercase tracking-wider">Additional Notes <span className="lowercase text-slate-400 font-normal">(optional)</span></label>
+                  <label className="text-sm font-medium text-graphite-2 uppercase tracking-wider">Additional Notes <span className="lowercase text-graphite-3 font-normal">(optional)</span></label>
                   <Textarea 
                     placeholder="Anything else to remember?"
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    className="min-h-[80px] resize-none rounded-2xl p-4 bg-white border-slate-200 text-base shadow-sm focus-visible:ring-primary"
+                    className="min-h-[80px] resize-none rounded-2xl p-4 bg-white border-graphite-4 text-base shadow-sm focus-visible:ring-bain-red"
                   />
                 </div>
 

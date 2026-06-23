@@ -209,6 +209,19 @@ export const UpsertMyEntryResponse = zod.object({
 
 
 /**
+ * Deletes an entry by id. Only the owner may delete their own entry.
+ * @summary Delete one of the current user's entries
+ */
+export const DeleteMyEntryParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteMyEntryResponse = zod.object({
+  "deleted": zod.boolean()
+})
+
+
+/**
  * @summary Get the current user's entry for a specific date
  */
 export const GetMyEntryByDateQueryParams = zod.object({
@@ -289,6 +302,70 @@ export const GetScopeSummaryResponse = zod.object({
   "tag": zod.string(),
   "count": zod.number()
 }))
+})
+
+
+/**
+ * @summary Rename a cluster (admin only)
+ */
+export const RenameClusterParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+export const RenameClusterBody = zod.object({
+  "name": zod.string().min(1)
+})
+
+export const RenameClusterResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string()
+})
+
+
+/**
+ * @summary Rename a team (admin only)
+ */
+export const RenameTeamParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+export const RenameTeamBody = zod.object({
+  "name": zod.string().min(1)
+})
+
+export const RenameTeamResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "clusterId": zod.number()
+})
+
+
+/**
+ * Idempotently creates a set of demo users and a few weeks of entries so aggregate views are populated for demonstrations.
+ * @summary Populate demo users and entries (admin only)
+ */
+export const SeedDemoDataResponse = zod.object({
+  "usersCreated": zod.number(),
+  "entriesCreated": zod.number(),
+  "usersRemoved": zod.number(),
+  "entriesRemoved": zod.number()
+})
+
+
+/**
+ * @summary Remove all demo users and entries (admin only)
+ */
+export const ResetDemoDataResponse = zod.object({
+  "usersCreated": zod.number(),
+  "entriesCreated": zod.number(),
+  "usersRemoved": zod.number(),
+  "entriesRemoved": zod.number()
 })
 
 

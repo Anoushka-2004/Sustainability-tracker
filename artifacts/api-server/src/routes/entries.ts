@@ -92,6 +92,31 @@ router.put("/entries", async (req, res) => {
   res.json(serialize(row));
 });
 
+router.delete("/entries/:id", async (req, res) => {
+  if (!req.isAuthenticated()) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    res.status(400).json({ error: "Invalid input" });
+    return;
+  }
+
+  const [row] = await db
+    .delete(entriesTable)
+    .where(and(eq(entriesTable.id, id), eq(entriesTable.userId, req.user.id)))
+    .returning();
+
+  if (!row) {
+    res.status(404).json({ error: "Entry not found" });
+    return;
+  }
+
+  res.json({ deleted: true });
+});
+
 router.get("/entries/by-date", async (req, res) => {
   if (!req.isAuthenticated()) {
     res.status(401).json({ error: "Unauthorized" });

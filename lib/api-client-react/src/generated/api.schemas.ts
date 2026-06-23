@@ -51,6 +51,22 @@ export interface ErrorEnvelope {
   error: string;
 }
 
+export interface RenameInput {
+  /** @minLength 1 */
+  name: string;
+}
+
+export interface DeleteResult {
+  deleted: boolean;
+}
+
+export interface DemoResult {
+  usersCreated: number;
+  entriesCreated: number;
+  usersRemoved: number;
+  entriesRemoved: number;
+}
+
 export interface Cluster {
   id: number;
   name: string;

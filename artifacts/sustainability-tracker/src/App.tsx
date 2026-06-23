@@ -10,6 +10,7 @@ import Onboarding from "@/pages/onboarding";
 import LogDay from "@/pages/log-day";
 import Dashboard from "@/pages/dashboard";
 import TeamView from "@/pages/team-view";
+import Settings from "@/pages/settings";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -49,6 +50,7 @@ function Router() {
       <Route path="/" component={() => <ProtectedRoute component={LogDay} path="/" />} />
       <Route path="/dashboard" component={() => <ProtectedRoute component={Dashboard} path="/dashboard" />} />
       <Route path="/team" component={() => <ProtectedRoute component={TeamView} path="/team" />} />
+      <Route path="/settings" component={() => <ProtectedRoute component={Settings} path="/settings" />} />
       <Route component={NotFound} />
     </Switch>
   );

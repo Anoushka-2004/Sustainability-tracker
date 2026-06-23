@@ -292,6 +292,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+  /entries/{id}:
+    delete:
+      tags: [entries]
+      operationId: deleteMyEntry
+      summary: Delete one of the current user's entries
+      description: Deletes an entry by id. Only the owner may delete their own entry.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Entry deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteResult'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Entry not found or not owned by the caller.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /entries/by-date:
     get:
       tags: [entries]
@@ -394,6 +425,115 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+  /clusters/{id}:
+    patch:
+      tags: [org]
+      operationId: renameCluster
+      summary: Rename a cluster (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenameInput'
+      responses:
+        '200':
+          description: Cluster renamed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cluster'
+        '400':
+          description: Invalid input.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Not permitted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /teams/{id}:
+    patch:
+      tags: [org]
+      operationId: renameTeam
+      summary: Rename a team (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenameInput'
+      responses:
+        '200':
+          description: Team renamed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Team'
+        '400':
+          description: Invalid input.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Not permitted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /admin/demo/seed:
+    post:
+      tags: [admin]
+      operationId: seedDemoData
+      summary: Populate demo users and entries (admin only)
+      description: Idempotently creates a set of demo users and a few weeks of entries so aggregate views are populated for demonstrations.
+      responses:
+        '200':
+          description: Demo data created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DemoResult'
+        '403':
+          description: Not permitted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /admin/demo/reset:
+    post:
+      tags: [admin]
+      operationId: resetDemoData
+      summary: Remove all demo users and entries (admin only)
+      responses:
+        '200':
+          description: Demo data removed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DemoResult'
+        '403':
+          description: Not permitted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 components:
   parameters:
     AuthorizationSessionHeader:
@@ -480,6 +620,31 @@ components:
       properties:
         error:
           type: string
+    RenameInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+    DeleteResult:
+      type: object
+      required: [deleted]
+      properties:
+        deleted:
+          type: boolean
+    DemoResult:
+      type: object
+      required: [usersCreated, entriesCreated, usersRemoved, entriesRemoved]
+      properties:
+        usersCreated:
+          type: integer
+        entriesCreated:
+          type: integer
+        usersRemoved:
+          type: integer
+        entriesRemoved:
+          type: integer
     Cluster:
       type: object
       required: [id, name]

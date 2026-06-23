@@ -24,6 +24,8 @@ import type {
   BeginBrowserLoginParams,
   Cluster,
   DashboardSummary,
+  DeleteResult,
+  DemoResult,
   Entry,
   EntryEnvelope,
   EntryInput,
@@ -41,6 +43,7 @@ import type {
   Profile,
   ProfileEnvelope,
   ProfileInput,
+  RenameInput,
   ScopeSummary,
   Team
 } from './api.schemas';
@@ -1065,6 +1068,77 @@ export const useUpsertMyEntry = <TError = ErrorType<ErrorEnvelope>,
       return useMutation(getUpsertMyEntryMutationOptions(options));
     }
 
+export const getDeleteMyEntryUrl = (id: number,) => {
+
+
+
+
+  return `/api/entries/${id}`
+}
+
+/**
+ * Deletes an entry by id. Only the owner may delete their own entry.
+ * @summary Delete one of the current user's entries
+ */
+export const deleteMyEntry = async (id: number, options?: RequestInit): Promise<DeleteResult> => {
+
+  return customFetch<DeleteResult>(getDeleteMyEntryUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteMyEntryMutationOptions = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMyEntry>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteMyEntry>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteMyEntry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMyEntry>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteMyEntry(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteMyEntryMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMyEntry>>>
+
+    export type DeleteMyEntryMutationError = ErrorType<ErrorEnvelope>
+
+    /**
+ * @summary Delete one of the current user's entries
+ */
+export const useDeleteMyEntry = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMyEntry>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteMyEntry>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteMyEntryMutationOptions(options));
+    }
+
 export const getGetMyEntryByDateUrl = (params: GetMyEntryByDateParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -1317,4 +1391,289 @@ export function useGetScopeSummary<TData = Awaited<ReturnType<typeof getScopeSum
 
 
 
+
+export const getRenameClusterUrl = (id: number,) => {
+
+
+
+
+  return `/api/clusters/${id}`
+}
+
+/**
+ * @summary Rename a cluster (admin only)
+ */
+export const renameCluster = async (id: number,
+    renameInput: RenameInput, options?: RequestInit): Promise<Cluster> => {
+
+  return customFetch<Cluster>(getRenameClusterUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      renameInput,)
+  }
+);}
+
+
+
+
+export const getRenameClusterMutationOptions = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof renameCluster>>, TError,{id: number;data: BodyType<RenameInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof renameCluster>>, TError,{id: number;data: BodyType<RenameInput>}, TContext> => {
+
+const mutationKey = ['renameCluster'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof renameCluster>>, {id: number;data: BodyType<RenameInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  renameCluster(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RenameClusterMutationResult = NonNullable<Awaited<ReturnType<typeof renameCluster>>>
+    export type RenameClusterMutationBody = BodyType<RenameInput>
+    export type RenameClusterMutationError = ErrorType<ErrorEnvelope>
+
+    /**
+ * @summary Rename a cluster (admin only)
+ */
+export const useRenameCluster = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof renameCluster>>, TError,{id: number;data: BodyType<RenameInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof renameCluster>>,
+        TError,
+        {id: number;data: BodyType<RenameInput>},
+        TContext
+      > => {
+      return useMutation(getRenameClusterMutationOptions(options));
+    }
+
+export const getRenameTeamUrl = (id: number,) => {
+
+
+
+
+  return `/api/teams/${id}`
+}
+
+/**
+ * @summary Rename a team (admin only)
+ */
+export const renameTeam = async (id: number,
+    renameInput: RenameInput, options?: RequestInit): Promise<Team> => {
+
+  return customFetch<Team>(getRenameTeamUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      renameInput,)
+  }
+);}
+
+
+
+
+export const getRenameTeamMutationOptions = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof renameTeam>>, TError,{id: number;data: BodyType<RenameInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof renameTeam>>, TError,{id: number;data: BodyType<RenameInput>}, TContext> => {
+
+const mutationKey = ['renameTeam'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof renameTeam>>, {id: number;data: BodyType<RenameInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  renameTeam(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RenameTeamMutationResult = NonNullable<Awaited<ReturnType<typeof renameTeam>>>
+    export type RenameTeamMutationBody = BodyType<RenameInput>
+    export type RenameTeamMutationError = ErrorType<ErrorEnvelope>
+
+    /**
+ * @summary Rename a team (admin only)
+ */
+export const useRenameTeam = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof renameTeam>>, TError,{id: number;data: BodyType<RenameInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof renameTeam>>,
+        TError,
+        {id: number;data: BodyType<RenameInput>},
+        TContext
+      > => {
+      return useMutation(getRenameTeamMutationOptions(options));
+    }
+
+export const getSeedDemoDataUrl = () => {
+
+
+
+
+  return `/api/admin/demo/seed`
+}
+
+/**
+ * Idempotently creates a set of demo users and a few weeks of entries so aggregate views are populated for demonstrations.
+ * @summary Populate demo users and entries (admin only)
+ */
+export const seedDemoData = async ( options?: RequestInit): Promise<DemoResult> => {
+
+  return customFetch<DemoResult>(getSeedDemoDataUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getSeedDemoDataMutationOptions = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof seedDemoData>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof seedDemoData>>, TError,void, TContext> => {
+
+const mutationKey = ['seedDemoData'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof seedDemoData>>, void> = () => {
+
+
+          return  seedDemoData(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SeedDemoDataMutationResult = NonNullable<Awaited<ReturnType<typeof seedDemoData>>>
+
+    export type SeedDemoDataMutationError = ErrorType<ErrorEnvelope>
+
+    /**
+ * @summary Populate demo users and entries (admin only)
+ */
+export const useSeedDemoData = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof seedDemoData>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof seedDemoData>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getSeedDemoDataMutationOptions(options));
+    }
+
+export const getResetDemoDataUrl = () => {
+
+
+
+
+  return `/api/admin/demo/reset`
+}
+
+/**
+ * @summary Remove all demo users and entries (admin only)
+ */
+export const resetDemoData = async ( options?: RequestInit): Promise<DemoResult> => {
+
+  return customFetch<DemoResult>(getResetDemoDataUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getResetDemoDataMutationOptions = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetDemoData>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resetDemoData>>, TError,void, TContext> => {
+
+const mutationKey = ['resetDemoData'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetDemoData>>, void> = () => {
+
+
+          return  resetDemoData(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResetDemoDataMutationResult = NonNullable<Awaited<ReturnType<typeof resetDemoData>>>
+
+    export type ResetDemoDataMutationError = ErrorType<ErrorEnvelope>
+
+    /**
+ * @summary Remove all demo users and entries (admin only)
+ */
+export const useResetDemoData = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetDemoData>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof resetDemoData>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getResetDemoDataMutationOptions(options));
+    }
 
