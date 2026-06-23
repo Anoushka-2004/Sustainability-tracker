@@ -1,0 +1,26 @@
+Build a web app called "Team Sustainability Tracker."
+
+IMPORTANT: "Sustainability" here means how sustainable a team's WORKLOAD and WAYS OF WORKING are (workload, hours, wellbeing, pace) — it is NOT about environmental/carbon sustainability. Do not build anything climate-related.
+
+Tech stack: React + Vite + Tailwind on the front end, Express on the back end, and a Postgres database. Use Replit Auth for login so each user has an identity. Keep everything in one Replit project.
+
+Core concept (RAG model): each person logs ONE status per day:
+- GREEN = sustainable day
+- GREY = strained day (manageable but under pressure)
+- RED = unsustainable day
+More red days = less sustainable. The headline metric is "% sustainable" (green days / total logged days). The key watch metric is the count of red days.
+
+Data model (Postgres tables):
+- clusters: id, name
+- teams: id, name, cluster_id
+- users: id, name, email, role ('member' | 'lead' | 'admin'), team_id (links via Replit Auth identity)
+- entries: id, user_id, date (one per user per day — upsert if they re-log a day), status ('green'|'grey'|'red'), feeling (free text: "how did you feel today"), limitation_tags (array of strings), note (free text), created_at
+Limitation tag options: "Staffing / capacity", "Scope creep", "Client demands", "Unclear direction", "Tooling / tech", "Long hours", "Personal / wellbeing", "Other".
+
+First-run flow: if the logged-in user has no profile, ask for their name, team, and cluster (create the team/cluster if it doesn't exist), then save it.
+
+Pages for v1:
+1. "Log my day" — pick a date (default today), tap one of the three statuses (big tap targets, each with a LABEL and a distinct icon/letter so it never relies on colour alone), write the "how did you feel" reflection, multi-select limitation tags, optional note. Save = upsert that user's entry for that date.
+2. "My dashboard" — for the logged-in user over a selectable period (This month / Last 30 days / All time): show KPI tiles (% sustainable, green days, grey days, red days, days logged), and a list of recent reflections with date + status.
+
+Make it mobile-friendly. Accessibility: every status uses colour + a label + an icon; visible focus states; min 44px tap targets. Use a clean, professional light theme with a single accent colour I can change later.

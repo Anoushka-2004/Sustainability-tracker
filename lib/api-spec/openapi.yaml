@@ -10,6 +10,16 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: Auth
+    description: Browser and mobile authentication endpoints.
+  - name: profile
+    description: User profile and onboarding operations.
+  - name: org
+    description: Clusters and teams.
+  - name: entries
+    description: Daily sustainability status entries.
+  - name: dashboard
+    description: Personal dashboard summaries.
 paths:
   /healthz:
     get:
@@ -24,7 +34,328 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /auth/user:
+    get:
+      tags: [Auth]
+      operationId: getCurrentAuthUser
+      summary: Get the currently authenticated user
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+        - $ref: '#/components/parameters/SessionCookie'
+      responses:
+        '200':
+          description: Auth status resolved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthUserEnvelope'
+  /login:
+    get:
+      tags: [Auth]
+      operationId: beginBrowserLogin
+      summary: Start the browser OIDC login flow
+      parameters:
+        - name: returnTo
+          in: query
+          required: false
+          description: Relative path to redirect to after login (must start with `/`). Defaults to `/`.
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Redirect to the OIDC authorization endpoint.
+  /callback:
+    get:
+      tags: [Auth]
+      operationId: handleBrowserLoginCallback
+      summary: Complete the browser OIDC login flow
+      parameters:
+        - name: code
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: iss
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uri
+      responses:
+        '302':
+          description: Redirect to the `returnTo` path on success (defaults to `/`) or `/api/login` on failure.
+  /logout:
+    get:
+      tags: [Auth]
+      operationId: logoutBrowserSession
+      summary: Clear the session and begin OIDC logout
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+        - $ref: '#/components/parameters/SessionCookie'
+      responses:
+        '302':
+          description: Redirect to the OIDC provider logout URL.
+  /mobile-auth/token-exchange:
+    post:
+      tags: [Auth]
+      operationId: exchangeMobileAuthorizationCode
+      summary: Exchange a mobile OIDC code for a session token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MobileTokenExchangeRequest'
+      responses:
+        '200':
+          description: Session created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MobileTokenExchangeSuccess'
+        '400':
+          description: Missing or invalid required fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Token did not contain usable claims.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Token exchange failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /mobile-auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logoutMobileSession
+      summary: Delete a mobile session token
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+      responses:
+        '200':
+          description: Logout processed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogoutSuccess'
+  /profile/me:
+    get:
+      tags: [profile]
+      operationId: getMyProfile
+      summary: Get the current user's profile
+      description: Returns the profile envelope. `profile` is null if onboarding has not been completed.
+      responses:
+        '200':
+          description: Profile resolved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileEnvelope'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /profile:
+    post:
+      tags: [profile]
+      operationId: saveMyProfile
+      summary: Create or update the current user's profile
+      description: Completes first-run onboarding. Creates the cluster and team by name if they do not exist.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileInput'
+      responses:
+        '200':
+          description: Profile saved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          description: Invalid input.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /clusters:
+    get:
+      tags: [org]
+      operationId: listClusters
+      summary: List all clusters
+      responses:
+        '200':
+          description: Clusters list.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Cluster'
+  /teams:
+    get:
+      tags: [org]
+      operationId: listTeams
+      summary: List teams, optionally filtered by cluster
+      parameters:
+        - name: clusterId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Teams list.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Team'
+  /entries:
+    get:
+      tags: [entries]
+      operationId: listMyEntries
+      summary: List the current user's entries for a period
+      parameters:
+        - name: period
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/Period'
+      responses:
+        '200':
+          description: Entries list, most recent first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Entry'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    put:
+      tags: [entries]
+      operationId: upsertMyEntry
+      summary: Create or update the current user's entry for a date
+      description: Upserts one entry per user per date.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntryInput'
+      responses:
+        '200':
+          description: Entry saved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entry'
+        '400':
+          description: Invalid input.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /entries/by-date:
+    get:
+      tags: [entries]
+      operationId: getMyEntryByDate
+      summary: Get the current user's entry for a specific date
+      parameters:
+        - name: date
+          in: query
+          required: true
+          description: ISO date (YYYY-MM-DD).
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Entry envelope. `entry` is null if none was logged that day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntryEnvelope'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /dashboard/summary:
+    get:
+      tags: [dashboard]
+      operationId: getDashboardSummary
+      summary: KPI summary for the current user over a period
+      parameters:
+        - name: period
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/Period'
+      responses:
+        '200':
+          description: Dashboard summary.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardSummary'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 components:
+  parameters:
+    AuthorizationSessionHeader:
+      name: Authorization
+      in: header
+      required: false
+      description: Opaque session token — `Bearer <sid>`.
+      schema:
+        type: string
+    SessionCookie:
+      name: sid
+      in: cookie
+      required: false
+      description: Browser session cookie.
+      schema:
+        type: string
   schemas:
     HealthStatus:
       type: object
@@ -33,4 +364,205 @@ components:
           type: string
       required:
         - status
-
+    AuthUser:
+      type: object
+      required: [id, email, firstName, lastName, profileImageUrl]
+      properties:
+        id:
+          type: string
+        email:
+          type: [string, 'null']
+          format: email
+        firstName:
+          type: [string, 'null']
+        lastName:
+          type: [string, 'null']
+        profileImageUrl:
+          type: [string, 'null']
+    AuthUserEnvelope:
+      type: object
+      required: [user]
+      properties:
+        user:
+          oneOf:
+            - $ref: '#/components/schemas/AuthUser'
+            - type: 'null'
+    MobileTokenExchangeRequest:
+      type: object
+      required: [code, code_verifier, redirect_uri, state]
+      properties:
+        code:
+          type: string
+          minLength: 1
+        code_verifier:
+          type: string
+          minLength: 1
+        redirect_uri:
+          type: string
+          minLength: 1
+          format: uri
+        state:
+          type: string
+          minLength: 1
+        nonce:
+          type: string
+          minLength: 1
+    MobileTokenExchangeSuccess:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+    LogoutSuccess:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+          const: true
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    Cluster:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+    Team:
+      type: object
+      required: [id, name, clusterId]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        clusterId:
+          type: integer
+    Profile:
+      type: object
+      required: [id, name, email, role, teamId, teamName, clusterId, clusterName]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: [string, 'null']
+        role:
+          $ref: '#/components/schemas/Role'
+        teamId:
+          type: integer
+        teamName:
+          type: string
+        clusterId:
+          type: integer
+        clusterName:
+          type: string
+    Role:
+      type: string
+      enum: [member, lead, admin]
+    ProfileEnvelope:
+      type: object
+      required: [profile]
+      properties:
+        profile:
+          oneOf:
+            - $ref: '#/components/schemas/Profile'
+            - type: 'null'
+    ProfileInput:
+      type: object
+      required: [name, teamName, clusterName]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        teamName:
+          type: string
+          minLength: 1
+        clusterName:
+          type: string
+          minLength: 1
+    Status:
+      type: string
+      enum: [green, grey, red]
+    Period:
+      type: string
+      enum: [this_month, last_30_days, all_time]
+    LimitationTag:
+      type: string
+      enum:
+        - "Staffing / capacity"
+        - "Scope creep"
+        - "Client demands"
+        - "Unclear direction"
+        - "Tooling / tech"
+        - "Long hours"
+        - "Personal / wellbeing"
+        - "Other"
+    Entry:
+      type: object
+      required: [id, date, status, feeling, limitationTags, note, createdAt]
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/Status'
+        feeling:
+          type: [string, 'null']
+        limitationTags:
+          type: array
+          items:
+            $ref: '#/components/schemas/LimitationTag'
+        note:
+          type: [string, 'null']
+        createdAt:
+          type: string
+          format: date-time
+    EntryInput:
+      type: object
+      required: [date, status]
+      properties:
+        date:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/Status'
+        feeling:
+          type: [string, 'null']
+        limitationTags:
+          type: array
+          items:
+            $ref: '#/components/schemas/LimitationTag'
+        note:
+          type: [string, 'null']
+    EntryEnvelope:
+      type: object
+      required: [entry]
+      properties:
+        entry:
+          oneOf:
+            - $ref: '#/components/schemas/Entry'
+            - type: 'null'
+    DashboardSummary:
+      type: object
+      required: [percentSustainable, greenDays, greyDays, redDays, daysLogged]
+      properties:
+        percentSustainable:
+          type: [number, 'null']
+        greenDays:
+          type: integer
+        greyDays:
+          type: integer
+        redDays:
+          type: integer
+        daysLogged:
+          type: integer

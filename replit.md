@@ -1,6 +1,6 @@
-# [Project name]
+# Team Sustainability Tracker
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A web app where team members log one daily RAG status (GREEN=sustainable, GREY=strained, RED=unsustainable) to track workload/wellbeing/pace over time. "Sustainability" here means human pace and wellbeing, NOT environmental impact. Headline metric: % sustainable (green/total). Watch metric: red day count.
 
 ## Run & Operate
 
@@ -22,15 +22,22 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- API contract (source of truth): `lib/api-spec/openapi.yaml` → codegen produces `@workspace/api-zod` (server Zod schemas) and `@workspace/api-client-react` (React Query hooks + TS types).
+- DB schema (source of truth): `lib/db/src/schema/app.ts` (clusters, teams, profiles, entries) and `lib/db/src/schema/auth.ts` (Replit Auth tables).
+- Frontend: `artifacts/sustainability-tracker/` — Log my day (`/`) and My dashboard (`/dashboard`); auth + onboarding gating in `src/App.tsx`.
+- Backend routes: `artifacts/api-server/src/routes/` (profile, org, entries, dashboard, auth, health).
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- One entry per user per day enforced by a unique `(userId, date)` constraint; writes are upserts (`onConflictDoUpdate`).
+- Onboarding creates cluster/team by name if absent (case-sensitive match within cluster) so the org tree fills in organically.
+- Dashboard summary is computed in-app from status counts (percentSustainable = round(green/total*100), null when no entries).
+- Period filters (`this_month` | `last_30_days` | `all_time`) resolve to an inclusive UTC start date; `all_time` means no lower bound.
+- Status is conveyed by color + label + icon for accessibility; never color alone.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+Team members log a single daily RAG status with optional feeling, limitation tags, and a note. The dashboard shows % sustainable, red day count, status breakdown, and recent entries, filterable by period.
 
 ## User preferences
 
@@ -38,7 +45,9 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Generated query-param Zod schemas use `zod.coerce.date()` / `zod.date()`. `zod.date()` (used for the by-date query) rejects string query params, so validate that date manually (regex) in the route instead of using the generated schema.
+- DB `date` columns are `PgDateString` (string `YYYY-MM-DD`). Convert any `Date` from coerced Zod input to a string before insert/compare.
+- Restart the API Server workflow after adding/changing routes — new routes 404 until restart.
 
 ## Pointers
 
