@@ -1,7 +1,7 @@
 import React from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@workspace/replit-auth-web";
-import { CalendarDays, LayoutDashboard, LogOut } from "lucide-react";
+import { CalendarDays, LayoutDashboard, Users, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -24,6 +24,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <Link href="/dashboard" className="flex-1 flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg py-1 data-[active=true]:text-primary" data-active={location === "/dashboard"}>
             <LayoutDashboard className="h-5 w-5" />
             <span className="text-[10px] font-medium">Dashboard</span>
+          </Link>
+          <Link href="/team" className="flex-1 flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg py-1 data-[active=true]:text-primary" data-active={location === "/team"}>
+            <Users className="h-5 w-5" />
+            <span className="text-[10px] font-medium">Team</span>
           </Link>
           <button 
             onClick={logout}

@@ -1,1 +1,2 @@
 - [Orval date query params](orval-date-query-params.md) — generated `zod.date()` rejects string query params; validate dates manually in routes, and DB `date` cols are strings.
+- [Testing authenticated endpoints](testing-authenticated-endpoints.md) — verify auth-gated routes via curl by inserting a temporary sessions row + Bearer sid; delete it after.

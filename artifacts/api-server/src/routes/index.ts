@@ -5,6 +5,7 @@ import profileRouter from "./profile";
 import orgRouter from "./org";
 import entriesRouter from "./entries";
 import dashboardRouter from "./dashboard";
+import scopeRouter from "./scope";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(profileRouter);
 router.use(orgRouter);
 router.use(entriesRouter);
 router.use(dashboardRouter);
+router.use(scopeRouter);
 
 export default router;

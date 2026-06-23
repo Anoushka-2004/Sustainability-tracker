@@ -163,6 +163,45 @@ export interface DashboardSummary {
   daysLogged: number;
 }
 
+export type ScopeType = typeof ScopeType[keyof typeof ScopeType];
+
+
+export const ScopeType = {
+  me: 'me',
+  team: 'team',
+  cluster: 'cluster',
+  all: 'all',
+} as const;
+
+export type WatchListKind = typeof WatchListKind[keyof typeof WatchListKind];
+
+
+export const WatchListKind = {
+  person: 'person',
+  team: 'team',
+  cluster: 'cluster',
+} as const;
+
+export interface WatchListItem {
+  id: string;
+  name: string;
+  redDays: number;
+}
+
+export interface ScopeSummary {
+  scopeType: ScopeType;
+  scopeLabel: string;
+  /** @nullable */
+  percentSustainable: number | null;
+  greenDays: number;
+  greyDays: number;
+  redDays: number;
+  peopleLogged: number;
+  daysLogged: number;
+  watchListKind: WatchListKind;
+  watchList: WatchListItem[];
+}
+
 /**
  * Opaque session token — `Bearer <sid>`.
  */
@@ -197,6 +236,15 @@ date: string;
 };
 
 export type GetDashboardSummaryParams = {
+period?: Period;
+};
+
+export type GetScopeSummaryParams = {
+scopeType: ScopeType;
+/**
+ * Team id (scopeType=team) or cluster id (scopeType=cluster).
+ */
+scopeId?: number;
 period?: Period;
 };
 

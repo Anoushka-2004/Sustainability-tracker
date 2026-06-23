@@ -244,3 +244,31 @@ export const GetDashboardSummaryResponse = zod.object({
 })
 
 
+/**
+ * Computes roll-up KPIs and a red-day watch list for the selected scope and period. Permissions are enforced server-side: members may only view their own data, leads their own team, and admins any team, their own cluster, or all clusters.
+ * @summary Aggregated KPI summary and red-day watch list for a scope
+ */
+export const GetScopeSummaryQueryParams = zod.object({
+  "scopeType": zod.enum(['me', 'team', 'cluster', 'all']),
+  "scopeId": zod.coerce.number().optional().describe('Team id (scopeType=team) or cluster id (scopeType=cluster).'),
+  "period": zod.enum(['this_month', 'last_30_days', 'all_time']).optional()
+})
+
+export const GetScopeSummaryResponse = zod.object({
+  "scopeType": zod.enum(['me', 'team', 'cluster', 'all']),
+  "scopeLabel": zod.string(),
+  "percentSustainable": zod.number().nullable(),
+  "greenDays": zod.number(),
+  "greyDays": zod.number(),
+  "redDays": zod.number(),
+  "peopleLogged": zod.number(),
+  "daysLogged": zod.number(),
+  "watchListKind": zod.enum(['person', 'team', 'cluster']),
+  "watchList": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "redDays": zod.number()
+}))
+})
+
+

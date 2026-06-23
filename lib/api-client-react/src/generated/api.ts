@@ -30,6 +30,7 @@ import type {
   ErrorEnvelope,
   GetDashboardSummaryParams,
   GetMyEntryByDateParams,
+  GetScopeSummaryParams,
   HandleBrowserLoginCallbackParams,
   HealthStatus,
   ListMyEntriesParams,
@@ -40,6 +41,7 @@ import type {
   Profile,
   ProfileEnvelope,
   ProfileInput,
+  ScopeSummary,
   Team
 } from './api.schemas';
 
@@ -1219,6 +1221,91 @@ export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDash
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetDashboardSummaryQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetScopeSummaryUrl = (params: GetScopeSummaryParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/scope/summary?${stringifiedParams}` : `/api/scope/summary`
+}
+
+/**
+ * Computes roll-up KPIs and a red-day watch list for the selected scope and period. Permissions are enforced server-side: members may only view their own data, leads their own team, and admins any team, their own cluster, or all clusters.
+ * @summary Aggregated KPI summary and red-day watch list for a scope
+ */
+export const getScopeSummary = async (params: GetScopeSummaryParams, options?: RequestInit): Promise<ScopeSummary> => {
+
+  return customFetch<ScopeSummary>(getGetScopeSummaryUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetScopeSummaryQueryKey = (params?: GetScopeSummaryParams,) => {
+    return [
+    `/api/scope/summary`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetScopeSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getScopeSummary>>, TError = ErrorType<ErrorEnvelope>>(params: GetScopeSummaryParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getScopeSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetScopeSummaryQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getScopeSummary>>> = ({ signal }) => getScopeSummary(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getScopeSummary>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetScopeSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getScopeSummary>>>
+export type GetScopeSummaryQueryError = ErrorType<ErrorEnvelope>
+
+
+/**
+ * @summary Aggregated KPI summary and red-day watch list for a scope
+ */
+
+export function useGetScopeSummary<TData = Awaited<ReturnType<typeof getScopeSummary>>, TError = ErrorType<ErrorEnvelope>>(
+ params: GetScopeSummaryParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getScopeSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetScopeSummaryQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

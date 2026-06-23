@@ -20,6 +20,8 @@ tags:
     description: Daily sustainability status entries.
   - name: dashboard
     description: Personal dashboard summaries.
+  - name: scope
+    description: Aggregated views across people, teams, and clusters.
 paths:
   /healthz:
     get:
@@ -340,6 +342,58 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+  /scope/summary:
+    get:
+      tags: [scope]
+      operationId: getScopeSummary
+      summary: Aggregated KPI summary and red-day watch list for a scope
+      description: >-
+        Computes roll-up KPIs and a red-day watch list for the selected scope
+        and period. Permissions are enforced server-side: members may only view
+        their own data, leads their own team, and admins any team, their own
+        cluster, or all clusters.
+      parameters:
+        - name: scopeType
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/ScopeType'
+        - name: scopeId
+          in: query
+          required: false
+          description: Team id (scopeType=team) or cluster id (scopeType=cluster).
+          schema:
+            type: integer
+        - name: period
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/Period'
+      responses:
+        '200':
+          description: Scope summary.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScopeSummary'
+        '400':
+          description: Invalid input.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Not permitted to view the requested scope.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 components:
   parameters:
     AuthorizationSessionHeader:
@@ -566,3 +620,55 @@ components:
           type: integer
         daysLogged:
           type: integer
+    ScopeType:
+      type: string
+      enum: [me, team, cluster, all]
+    WatchListKind:
+      type: string
+      enum: [person, team, cluster]
+    WatchListItem:
+      type: object
+      required: [id, name, redDays]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        redDays:
+          type: integer
+    ScopeSummary:
+      type: object
+      required:
+        - scopeType
+        - scopeLabel
+        - percentSustainable
+        - greenDays
+        - greyDays
+        - redDays
+        - peopleLogged
+        - daysLogged
+        - watchListKind
+        - watchList
+      properties:
+        scopeType:
+          $ref: '#/components/schemas/ScopeType'
+        scopeLabel:
+          type: string
+        percentSustainable:
+          type: [number, 'null']
+        greenDays:
+          type: integer
+        greyDays:
+          type: integer
+        redDays:
+          type: integer
+        peopleLogged:
+          type: integer
+        daysLogged:
+          type: integer
+        watchListKind:
+          $ref: '#/components/schemas/WatchListKind'
+        watchList:
+          type: array
+          items:
+            $ref: '#/components/schemas/WatchListItem'
